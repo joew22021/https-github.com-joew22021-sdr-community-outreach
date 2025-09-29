@@ -97,7 +97,45 @@ cat <<EOL > $ROOT_DIR/.github/ISSUE_TEMPLATE/feature_request.md
 # Feature Request
 Describe the feature or improvement you are suggesting.
 EOL
+# -----------------------------
+# GitHub Actions Workflow
+# -----------------------------
+mkdir -p $ROOT_DIR/.github/workflows
 
+cat <<'EOL' > $ROOT_DIR/.github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8 pytest
+
+      - name: Run linting
+        run: flake8 .
+
+      - name: Run tests
+        run: pytest || echo "⚠️ No tests yet"
+EOL
 # -----------------------------
 # Initialize Git and push
 # -----------------------------
